@@ -1,6 +1,6 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { collection, getDocs, deleteDoc, doc } from 'firebase/firestore';
+import { collection, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
 
 import { db } from '../firebase'; // путь к firebase.js
 // import { CalendarContext } from '../CalendarContext/CalendarContext';
@@ -53,21 +53,14 @@ const UserCalendar = () => {
   };
 
   useEffect(() => {
-    // Функция для загрузки данных из Firestore
-    const fetchData = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, 'appointments'));
-        const data = {};
-        querySnapshot.forEach((doc) => {
-          data[doc.id] = { ...doc.data(), id: doc.id };
-        });
-        setFirebaseData(data);
-      } catch (error) {
-        console.error('Ошибка при загрузке данных из Firebase:', error);
-      }
-    };
-
-    fetchData();
+    const unsubscribe = onSnapshot(collection(db, 'appointments'), (querySnapshot) => {
+      const data = {};
+      querySnapshot.forEach((doc) => {
+        data[doc.id] = { ...doc.data(), id: doc.id };
+      });
+      setFirebaseData(data);
+    });
+    return () => unsubscribe();
   }, []); // пустой массив зависимостей — загрузка при монтировании
 
   // Замените myData на firebaseData, либо сделайте слияние
