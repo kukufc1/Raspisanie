@@ -38,5 +38,38 @@ input[type='time'] {
 }
 
 button {
-  padding: 10px20px; /* Отступы внутри кнопки для удобства клика и эстетики */
+  padding: 10px 20px; /* Отступы внутри кнопки для удобства клика и эстетики */
+}
+.wrap__button {
+  display: flex;
+  justify-content: space-between;
+}
+@media (max-width: 600px) {
+  .modal-content {
+    width: 60%;
+    button {
+      padding: 5px 10px;
+    }
+  }
+  .wrap__button {
+    display: flex;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 400px) {
+  .modal-content {
+    h2 {
+      font-size: 25px;
+    }
+    .form-group {
+      font-size: 20px;
+    }
+    button {
+      padding: 2px 7px;
+    }
+  }
+  .wrap__button {
+    display: flex;
+    justify-content: space-between;
+  }
 }

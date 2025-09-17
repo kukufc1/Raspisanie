@@ -8,6 +8,7 @@ import ModalForTime from '../ModalForTime/ModalForTime';
 import RegForm from '../RegForm/RegForm';
 import AuthForm from '../AuthForm/AuthForm';
 import UserCalendar from '../UserCalendar/UserCalendar';
+import UserSchedule from '../UserSchedule/UserSchedule';
 
 import '../App/App.css';
 
@@ -24,6 +25,7 @@ const App = () => {
           <Route path="/modal" element={isAuthenticated ? <ModalForTime /> : <Navigate to="/reg" replace />} />
           <Route path="/reg" element={<RegForm />} />
           <Route path="/login" element={<AuthForm />} />
+          <Route path="/raspisenie" element={<UserSchedule />} />
         </Routes>
       </Router>
     </CalendarProvider>

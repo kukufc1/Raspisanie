@@ -8,6 +8,8 @@ import { AuthContext } from '../AuthContext/AuthContext';
 import '../ModalForTime/ModalForTime.css';
 
 const ModalForTime = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const nav = useNavigate();
 
   // const { myData, setMyData } = useContext(CalendarContext);
@@ -140,12 +142,17 @@ const ModalForTime = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (isSubmitting) return; // предотвращаем повторную отправку
+
+    setIsSubmitting(true);
+
     const existingIntervals = Object.values(myData || {}).filter((entry) => entry.date === date);
     const startMin = toMinutes(startTime);
     const endMin = toMinutes(endTime);
 
     if (endTime <= startTime) {
       alert('Время окончания должно быть позже времени начала.');
+      setIsSubmitting(false);
       return;
     }
 
@@ -189,6 +196,7 @@ const ModalForTime = () => {
 
     if (allTotal >= 4) {
       alert('Доступное время в этот день закончилось, попробуйте выбрать другой день.');
+      setIsSubmitting(false);
       return;
     }
     const newStartMin = toMinutes(startTime);
@@ -201,7 +209,7 @@ const ModalForTime = () => {
       return;
     }
     console.log('StartTime:', startTime, 'EndTime:', endTime);
-    console.log('StartMin:', startMin, 'EndMin:', endMin);
+    // console.log('StartMin:', canAddInterval, 'EndMin:', endMin);
 
     const newEntry = {
       id: Date.now(),
@@ -210,6 +218,7 @@ const ModalForTime = () => {
       endTime,
       date,
       email: user.email || null,
+      freeIntervalTime: true,
     };
 
     try {
@@ -234,6 +243,8 @@ const ModalForTime = () => {
     } catch (error) {
       console.error('Ошибка при сохранении в Firestore:', error);
       alert('Не удалось сохранить данные. Попробуйте позже.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -292,7 +303,12 @@ const ModalForTime = () => {
           </div>
 
           {/* Кнопка отправки */}
-          <button type="submit">Записать</button>
+          <div className="wrap__button">
+            <button type="submit">Записать</button>
+            <button className="back" onClick={() => window.history.back()}>
+              Назад
+            </button>
+          </div>
         </form>
       </div>
     </div>

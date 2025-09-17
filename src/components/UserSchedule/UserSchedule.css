@@ -1,0 +1,45 @@
+.wrapper__raspisanie {
+  button {
+    margin: 20px 10px;
+    /* background-color: red; */
+  }
+}
+.raspisanie {
+  h4 {
+    margin: 10px 0 0 0;
+  }
+  p {
+    margin: 0 5px;
+  }
+  width: 400px;
+  height: 275px;
+  overflow-x: hidden;
+  overflow-y: scroll;
+}
+
+.entry {
+  /* background-color: red; */
+  /* border: 1px solid #000; */
+}
+@media (max-width: 400px) {
+  .wrapper__raspisanie {
+    h2 {
+      font-size: 30px;
+    }
+  }
+  .raspisanie {
+    /* background-color: red; */
+    h4 {
+      font-size: 25px;
+      margin: 10px 0 0 0;
+    }
+    p {
+      font-size: 20px;
+      margin: 0 5px;
+    }
+    width: 300px;
+    height: 335px;
+    overflow-x: hidden;
+    overflow-y: scroll;
+  }
+}

@@ -1,6 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
+import { useSwipeable } from 'react-swipeable';
 
 import { db } from '../firebase'; // путь к firebase.js
 // import { CalendarContext } from '../CalendarContext/CalendarContext';
@@ -52,6 +53,10 @@ const UserCalendar = () => {
     nav('/reg');
   };
 
+  const openRaspisanie = () => {
+    nav('/raspisenie');
+  };
+
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, 'appointments'), (querySnapshot) => {
       const data = {};
@@ -65,7 +70,6 @@ const UserCalendar = () => {
 
   // Замените myData на firebaseData, либо сделайте слияние
   const myData = firebaseData;
-  // console.log({ myData });
 
   const timeSlots = generateTimeSlots();
   const today = new Date();
@@ -83,6 +87,7 @@ const UserCalendar = () => {
   };
 
   const date = getDateByOffset(dayOffset);
+  console.log({ date });
 
   const getIntervalsForDate = (date, myData) => {
     const entries = Object.values(myData);
@@ -94,6 +99,41 @@ const UserCalendar = () => {
   };
 
   const intervalsForSelectedDate = getIntervalsForDate(date, myData);
+  // Ваша функция toMinutes, если ее нет - добавьте
+  const toMinutes = (timeStr) => {
+    const [h, m] = timeStr.split(':').map(Number);
+    return h * 60 + m;
+  };
+
+  // Вычисление общего количества "занятых" интервалов
+  let totalHourSessions = 0;
+  let totalHalfHourSessions = 0;
+
+  // Предположим, что intervalsForSelectedDate содержит все интервалы
+  // тут может понадобиться фильтрация, чтобы взять только те, что на активный день
+  // В вашем случае это уже есть
+
+  // Вычисляем длительность каждого интервала
+  const differences = intervalsForSelectedDate.map((item) => {
+    const startMinutes = toMinutes(item.start);
+    const endMinutes = toMinutes(item.end);
+    return endMinutes - startMinutes;
+  });
+
+  differences.forEach((duration) => {
+    if (duration % 90 === 0) {
+      totalHalfHourSessions += duration / 90;
+    } else if (duration % 60 === 0) {
+      totalHourSessions += duration / 60;
+    }
+  });
+
+  const allTotal = totalHourSessions + totalHalfHourSessions;
+
+  // Теперь, чтобы все тайм-слоты были в красном, можно добавить условие
+  const allTimeDisabled = allTotal >= 4; // ваше условие
+
+  console.log({ allTimeDisabled });
 
   // Пагинация по тайм-слотам
   const totalPages = Math.ceil(timeSlots.length / slotsPerPage);
@@ -116,6 +156,13 @@ const UserCalendar = () => {
   const goNextPage = () => {
     setPage((prev) => (prev < totalPages - 1 ? prev + 1 : prev));
   };
+
+  const handlers = useSwipeable({
+    onSwipedLeft: () => goNextPage(), // свайп влево — вперед по страницам
+    onSwipedRight: () => goPrevPage(), // свайп вправо — назад по страницам
+    preventDefaultTouchmoveEvent: true,
+    trackMouse: true, // опционально — чтобы поддерживал и мышь
+  });
 
   const currentUserEmail = user ? user.email : null; // например, ключ 'userEmail'
 
@@ -168,7 +215,7 @@ const UserCalendar = () => {
     setEntryToDelete(null);
   };
 
-  const userEntries = Object.values(myData).filter((entry) => entry.email === currentUserEmail);
+  // const userEntries = Object.values(myData).filter((entry) => entry.email === currentUserEmail);
 
   const OpenModal = () => {
     nav('/modal');
@@ -223,12 +270,19 @@ const UserCalendar = () => {
       </div>
 
       <div className="userInfo">
-        <div className="day">
+        <div {...handlers} className="day">
           <div className="time">
             {currentSlots.map((time, index) => {
               const isInInterval = isTimeInIntervals(time, intervalsForSelectedDate);
               // Ищем запись с текущим email для данного времени
               const userEntry = getEntryByTimeAndEmail(time, date, myData, currentUserEmail);
+
+              // проверка на "все время в красный"
+              const className = allTimeDisabled
+                ? 'box-red' // класс для красного цвета (добавьте его в CSS)
+                : isInInterval
+                  ? 'box'
+                  : 'selectBox';
 
               return (
                 <div
@@ -239,7 +293,8 @@ const UserCalendar = () => {
                       setShowConfirmModal(true);
                     }
                   }}
-                  className={isInInterval ? 'box' : 'selectBox'}
+                  // className={isInInterval ? 'box' : 'selectBox'}
+                  className={className}
                 >
                   {time}
                   {userEntry && (
@@ -266,20 +321,8 @@ const UserCalendar = () => {
               Вперед
             </button>
           </div>
-          <div className="raspisanie">
-            {userEntries.length === 0 ? (
-              <p>Нет записей</p>
-            ) : (
-              userEntries.map((entry) => (
-                <div key={entry.id} className="entry">
-                  <h4>Запись на {entry.date}</h4>
-                  <p>Фамилия: {entry.surname}</p>
-                  <p>
-                    Время: {entry.startTime} - {entry.endTime}
-                  </p>
-                </div>
-              ))
-            )}
+          <div className="box_raspisanie">
+            <button onClick={openRaspisanie}>Расписание</button>
           </div>
         </div>
       </div>
@@ -288,36 +331,3 @@ const UserCalendar = () => {
 };
 
 export default UserCalendar;
-
-// const handleDelete = (id) => {
-//   const entry = myData[id];
-//   if (!entry) return;
-
-//   const entryDate = new Date(entry.date);
-//   const now = new Date();
-
-//   const diffInMs = entryDate - now;
-//   const hoursDiff = diffInMs / (1000 * 60 * 60);
-
-//   if (hoursDiff > 24) {
-//     if (entry.email === currentUserEmail) {
-//       removeEntry(id); // вызов функции удаления из контекста или пропсов
-//     } else {
-//       alert('Нет прав на удаление этого элемента');
-//     }
-//   } else {
-//     alert('Удаление недоступно: осталось менее 24 часов до наступления даты');
-//   }
-// };
-// const confirmDelete = () => {
-//   if (entryToDelete) {
-//     handleDelete(entryToDelete);
-//     setEntryToDelete(null);
-//     setShowConfirmModal(false);
-//   }
-// };
-
-// const cancelDelete = () => {
-//   setEntryToDelete(null);
-//   setShowConfirmModal(false);
-// };
